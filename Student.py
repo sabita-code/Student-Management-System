@@ -9,6 +9,14 @@ class Student:
         title=Label(self.root,text="Student Management System",bd=10,relief=GROOVE,font=("times new roman",40,"bold"),bg="yellow",fg="red")
         title.pack(side=TOP,fill=X)
 
+        #=========All Variables=================
+        self.Roll_No_var=StringVar()
+        self.name_var=StringVar()
+        self.email_var=StringVar()
+        self.gender_var=StringVar()
+        self.contact_var=StringVar()
+        self.dob_var=StringVar()
+
 
     #============Manage Frame=====================
         Manage_Frame=Frame(self.root,bd=4,relief=RIDGE,bg="crimson")
@@ -20,25 +28,25 @@ class Student:
         lbl_roll=Label(Manage_Frame,text="Roll Number:",bg="crimson",fg="white",font=("times new roman",20,"bold"))
         lbl_roll.grid(row=1,column=0,pady=9,padx=20,sticky="w")
 
-        txt_Roll=Entry(Manage_Frame,font=("times new roman",15,"bold"),bd=5,relief=GROOVE)
+        txt_Roll=Entry(Manage_Frame,textvariable=self.Roll_No_var,font=("times new roman",15,"bold"),bd=5,relief=GROOVE)
         txt_Roll.grid(row=1,column=1,pady=9,padx=20,sticky="w")
 
         lbl_name=Label(Manage_Frame,text="Name:",bg="crimson",fg="white",font=("times new roman",20,"bold"))
         lbl_name.grid(row=2,column=0,pady=9,padx=20,sticky="w")
 
-        txt_name=Entry(Manage_Frame,font=("times new roman",15,"bold"),bd=5,relief=GROOVE)
+        txt_name=Entry(Manage_Frame,textvariable=self.name_var,font=("times new roman",15,"bold"),bd=5,relief=GROOVE)
         txt_name.grid(row=2,column=1,pady=9,padx=20,sticky="w")
 
         lbl_Email=Label(Manage_Frame,text="Email:",bg="crimson",fg="white",font=("times new roman",20,"bold"))
         lbl_Email.grid(row=3,column=0,pady=9,padx=20,sticky="w")
         
-        txt_Email=Entry(Manage_Frame,font=("times new roman",15,"bold"),bd=5,relief=GROOVE)
+        txt_Email=Entry(Manage_Frame,textvariable=self.email_var,font=("times new roman",15,"bold"),bd=5,relief=GROOVE)
         txt_Email.grid(row=3,column=1,pady=9,padx=20,sticky="w")
 
         lbl_Gender=Label(Manage_Frame,text="Gender:",bg="crimson",fg="white",font=("times new roman",20,"bold"))
         lbl_Gender.grid(row=4,column=0,pady=9,padx=20,sticky="w")
 
-        combo_gender=ttk.Combobox(Manage_Frame,font=("times new roman",13,"bold"),state="readonly")
+        combo_gender=ttk.Combobox(Manage_Frame,textvariable=self.gender_var,font=("times new roman",13,"bold"),state="readonly")
         combo_gender['values']=("male","female","Other")
         combo_gender.grid(row=4,column=1,padx=20,pady=9)
         
@@ -47,20 +55,20 @@ class Student:
         lbl_Contact=Label(Manage_Frame,text="Contact:",bg="crimson",fg="white",font=("times new roman",20,"bold"))
         lbl_Contact.grid(row=5,column=0,pady=9,padx=20,sticky="w")
         
-        txt_Contact=Entry(Manage_Frame,font=("times new roman",15,"bold"),bd=5,relief=GROOVE)
+        txt_Contact=Entry(Manage_Frame,textvariable=self.contact_var,font=("times new roman",15,"bold"),bd=5,relief=GROOVE)
         txt_Contact.grid(row=5,column=1,pady=9,padx=20,sticky="w")
 
         lbl_DOB=Label(Manage_Frame,text="DOB:",bg="crimson",fg="white",font=("times new roman",20,"bold"))
         lbl_DOB.grid(row=6,column=0,pady=9,padx=20,sticky="w")
         
-        txt_DOB=Entry(Manage_Frame,font=("times new roman",15,"bold"),bd=5,relief=GROOVE)
+        txt_DOB=Entry(Manage_Frame,textvariable=self.dob_var,font=("times new roman",15,"bold"),bd=5,relief=GROOVE)
         txt_DOB.grid(row=6,column=1,pady=9,padx=20,sticky="w")
 
         lbl_Address=Label(Manage_Frame,text="Address:",bg="crimson",fg="white",font=("times new roman",20,"bold"))
         lbl_Address.grid(row=7,column=0,pady=9,padx=20,sticky="w")
 
-        txt_Address=Text(Manage_Frame,width=30,height=4,font=("",10))
-        txt_Address.grid(row=7,column=1,padx=20,pady=9,sticky="w")
+        self.txt_Address=Text(Manage_Frame,width=30,height=4,font=("",10))
+        self.txt_Address.grid(row=7,column=1,padx=20,pady=9,sticky="w")
 
         #========Button Frame===============
         btn_Frame=Frame(Manage_Frame,bd=4,relief=RIDGE,bg="crimson")
