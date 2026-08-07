@@ -1,5 +1,6 @@
 from tkinter import *
 from tkinter import ttk
+import pymysql
 class Student:
     def __init__(self,root):
         self.root=root
@@ -74,7 +75,7 @@ class Student:
         btn_Frame=Frame(Manage_Frame,bd=4,relief=RIDGE,bg="crimson")
         btn_Frame.place(x=15,y=500,width=420)
 
-        Addbtn=Button(btn_Frame,text="Add",width=10).grid(row=0,column=0,padx=10,pady=10)
+        Addbtn=Button(btn_Frame,text="Add",width=10,command=self.add_students).grid(row=0,column=0,padx=10,pady=10)
         updatebtn=Button(btn_Frame,text="Update",width=10).grid(row=0,column=1,padx=10,pady=10)
         deletebtn=Button(btn_Frame,text="Delete",width=10).grid(row=0,column=2,padx=10,pady=10)
         clearbtn=Button(btn_Frame,text="Clear",width=10).grid(row=0,column=3,padx=10,pady=10)
@@ -140,8 +141,18 @@ class Student:
 
 
         
-
-
+    def add_students(self):
+        con=pymysql.connect(host="localhost",user="root",passwd="",database="stm")
+        cur=con.cursor()
+        cur.execute("insert into students values(%s,%s,%s,%s,%s,%s,%s)",(self.Roll_No_var.get(),
+                                                                         self.name_var.get(),
+                                                                         self.email_var.get(),
+                                                                         self.gender_var.get(),
+                                                                         self.contact_var.get(),
+                                                                         self.dob_var.get(),
+                                                                         self.txt_Address.get('1.0',END)))
+        con.commit()
+        con.close()
 
         
 
