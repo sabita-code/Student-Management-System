@@ -76,7 +76,7 @@ class Student:
         btn_Frame.place(x=15,y=500,width=420)
 
         Addbtn=Button(btn_Frame,text="Add",width=10,command=self.add_students).grid(row=0,column=0,padx=10,pady=10)
-        updatebtn=Button(btn_Frame,text="Update",width=10).grid(row=0,column=1,padx=10,pady=10)
+        updatebtn=Button(btn_Frame,text="Update",width=10,command=self.update_data).grid(row=0,column=1,padx=10,pady=10)
         deletebtn=Button(btn_Frame,text="Delete",width=10).grid(row=0,column=2,padx=10,pady=10)
         clearbtn=Button(btn_Frame,text="Clear",width=10,command=self.clear).grid(row=0,column=3,padx=10,pady=10)
                 
@@ -137,6 +137,7 @@ class Student:
 
 
         self.Student_table.pack(fill=BOTH,expand=1)
+        self.Student_table.bind("<ButtonRelease-1>",self.get_cursor)
         self.fetch_data()
         
 
@@ -177,8 +178,42 @@ class Student:
         self.txt_Address.delete("1.0",END)
 
 
+
+    def get_cursor(self,ev):
+        cursor_row=self.Student_table.focus()
+        content=self.Student_table.item(cursor_row)
+        row=content['values']
+        
+        self.Roll_No_var.set(row[0])
+        self.name_var.set(row[1])
+        self.email_var.set(row[2])
+        self.gender_var.set(row[3])
+        self.contact_var.set(row[4])
+        self.dob_var.set(row[5])
+        self.txt_Address.delete("1.0",END)
+        self.txt_Address.insert(END,row[6])
+        
+    def update_data(self): 
+        con=pymysql.connect(host="localhost",user="root",passwd="",database="stm")
+        cur=con.cursor()
+        cur.execute("update students set name=%s, email=%s,gender=%s,contact=%s,dob=%s,address=%s where roll_no=%s",(
+                                                                                 
+                                                                                 self.name_var.get(),
+                                                                                 self.email_var.get(),
+                                                                                 self.gender_var.get(),
+                                                                                 self.contact_var.get(),
+                                                                                 self.dob_var.get(),
+                                                                                 self.txt_Address.get('1.0',END),
+                                                                                 self.Roll_No_var.get()))
+        con.commit()
+        self.fetch_data()
+        self.clear()
+        con.close()
+
+
         
 
+        
 root=Tk()
 ob=Student(root)
 root.mainloop()
