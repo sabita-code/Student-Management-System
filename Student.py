@@ -78,7 +78,7 @@ class Student:
         Addbtn=Button(btn_Frame,text="Add",width=10,command=self.add_students).grid(row=0,column=0,padx=10,pady=10)
         updatebtn=Button(btn_Frame,text="Update",width=10).grid(row=0,column=1,padx=10,pady=10)
         deletebtn=Button(btn_Frame,text="Delete",width=10).grid(row=0,column=2,padx=10,pady=10)
-        clearbtn=Button(btn_Frame,text="Clear",width=10).grid(row=0,column=3,padx=10,pady=10)
+        clearbtn=Button(btn_Frame,text="Clear",width=10,command=self.clear).grid(row=0,column=3,padx=10,pady=10)
                 
                 
                 
@@ -111,32 +111,33 @@ class Student:
 
         scroll_x=Scrollbar(Table_Frame,orient=HORIZONTAL)
         scroll_y=Scrollbar(Table_Frame,orient=VERTICAL)
-        Student_table=ttk.Treeview(Table_Frame,columns=("roll","name","email","gender","contact","dob","Address"),xscrollcommand=scroll_x.set,yscrollcommand=scroll_y.set)
+        self.Student_table=ttk.Treeview(Table_Frame,columns=("roll","name","email","gender","contact","dob","Address"),xscrollcommand=scroll_x.set,yscrollcommand=scroll_y.set)
         scroll_x.pack(side=BOTTOM,fill=X)
         scroll_y.pack(side=RIGHT,fill=Y)
-        scroll_x.config(command=Student_table.xview)
-        scroll_y.config(command=Student_table.yview)
-        Student_table.heading("roll",text="Roll No.")
-        Student_table.heading("name",text="Name")
-        Student_table.heading("email",text="Email")
-        Student_table.heading("gender",text="Gender")
-        Student_table.heading("contact",text="Contact")
-        Student_table.heading("dob",text="DOB")
-        Student_table.heading("Address",text="Address")
+        scroll_x.config(command=self.Student_table.xview)
+        scroll_y.config(command=self.Student_table.yview)
+        self.Student_table.heading("roll",text="Roll No.")
+        self.Student_table.heading("name",text="Name")
+        self.Student_table.heading("email",text="Email")
+        self.Student_table.heading("gender",text="Gender")
+        self.Student_table.heading("contact",text="Contact")
+        self.Student_table.heading("dob",text="DOB")
+        self.Student_table.heading("Address",text="Address")
 
-        Student_table['show']='headings'
-        Student_table.column("roll",width=100)
-        Student_table.column("name",width=100)
-        Student_table.column("email",width=100)
-        Student_table.column("gender",width=100)
-        Student_table.column("contact",width=100)
-        Student_table.column("dob",width=100)
-        Student_table.column("Address",width=150)
+        self.Student_table['show']='headings'
+        self.Student_table.column("roll",width=100)
+        self.Student_table.column("name",width=100)
+        self.Student_table.column("email",width=100)
+        self.Student_table.column("gender",width=100)
+        self.Student_table.column("contact",width=100)
+        self.Student_table.column("dob",width=100)
+        self.Student_table.column("Address",width=150)
         
 
 
 
-        Student_table.pack(fill=BOTH,expand=1)
+        self.Student_table.pack(fill=BOTH,expand=1)
+        self.fetch_data()
         
 
 
@@ -152,7 +153,29 @@ class Student:
                                                                          self.dob_var.get(),
                                                                          self.txt_Address.get('1.0',END)))
         con.commit()
+        self.fetch_data()
+        self.clear()
         con.close()
+    def fetch_data(self):
+        con=pymysql.connect(host="localhost",user="root",passwd="",database="stm")
+        cur=con.cursor()
+        cur.execute("select * from students")
+        rows=cur.fetchall()
+        if len(rows)!=0:
+            self.Student_table.delete(*self.Student_table.get_children())
+            for row in rows:
+                self.Student_table.insert('',END,values=row)
+        con.commit()
+        con.close()
+    def clear(self):
+        self.Roll_No_var.set("")
+        self.name_var.set("")
+        self.email_var.set("")
+        self.gender_var.set("")
+        self.contact_var.set("")
+        self.dob_var.set("")
+        self.txt_Address.delete("1.0",END)
+
 
         
 
