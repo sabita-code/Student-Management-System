@@ -1,6 +1,7 @@
 from tkinter import *
 from tkinter import ttk
 import pymysql
+from tkinter import messagebox
 class Student:
     def __init__(self,root):
         self.root=root
@@ -17,6 +18,9 @@ class Student:
         self.gender_var=StringVar()
         self.contact_var=StringVar()
         self.dob_var=StringVar()
+
+        self.search_by=StringVar()
+        self.search_text=StringVar()
 
 
     #============Manage Frame=====================
@@ -77,7 +81,7 @@ class Student:
 
         Addbtn=Button(btn_Frame,text="Add",width=10,command=self.add_students).grid(row=0,column=0,padx=10,pady=10)
         updatebtn=Button(btn_Frame,text="Update",width=10,command=self.update_data).grid(row=0,column=1,padx=10,pady=10)
-        deletebtn=Button(btn_Frame,text="Delete",width=10).grid(row=0,column=2,padx=10,pady=10)
+        deletebtn=Button(btn_Frame,text="Delete",width=10,command=self.delete_data).grid(row=0,column=2,padx=10,pady=10)
         clearbtn=Button(btn_Frame,text="Clear",width=10,command=self.clear).grid(row=0,column=3,padx=10,pady=10)
                 
                 
@@ -93,15 +97,15 @@ class Student:
         lbl_search=Label(Detail_Frame,text="Search By",bg="crimson",fg="white",font=("times new roman",20,"bold"))
         lbl_search.grid(row=0,column=0,pady=9,padx=20,sticky="w")
 
-        combo_search=ttk.Combobox(Detail_Frame,width=10,font=("times new roman",13,"bold"),state="readonly")
-        combo_search['values']=("Roll","Name","Contact")
+        combo_search=ttk.Combobox(Detail_Frame,textvariable=self.search_by,width=10,font=("times new roman",13,"bold"),state="readonly")
+        combo_search['values']=("roll_no","name","contact")
         combo_search.grid(row=0,column=1,padx=20,pady=9)
 
-        txt_Search=Entry(Detail_Frame,width=15,font=("times new roman",13,"bold"),bd=5,relief=GROOVE)
+        txt_Search=Entry(Detail_Frame,textvariable=self.search_text,width=15,font=("times new roman",13,"bold"),bd=5,relief=GROOVE)
         txt_Search.grid(row=0,column=2,pady=9,padx=20,sticky="w")
 
-        searchbtn=Button(Detail_Frame,text="Search",width=10,pady=5).grid(row=0,column=3,padx=10,pady=10)
-        showallbtn=Button(Detail_Frame,text="Show All",width=10,pady=5).grid(row=0,column=4,padx=10,pady=10)
+        searchbtn=Button(Detail_Frame,command=self.search_data,text="Search",width=10,pady=5).grid(row=0,column=3,padx=10,pady=10)
+        showallbtn=Button(Detail_Frame,text="Show All",command=self.fetch_data,width=10,pady=5).grid(row=0,column=4,padx=10,pady=10)
 
 
 
@@ -144,19 +148,24 @@ class Student:
 
         
     def add_students(self):
-        con=pymysql.connect(host="localhost",user="root",passwd="",database="stm")
-        cur=con.cursor()
-        cur.execute("insert into students values(%s,%s,%s,%s,%s,%s,%s)",(self.Roll_No_var.get(),
-                                                                         self.name_var.get(),
-                                                                         self.email_var.get(),
-                                                                         self.gender_var.get(),
-                                                                         self.contact_var.get(),
-                                                                         self.dob_var.get(),
-                                                                         self.txt_Address.get('1.0',END)))
-        con.commit()
-        self.fetch_data()
-        self.clear()
-        con.close()
+        if self.Roll_No_var.get()=="" or self.name_var.get()=="":
+            messagebox.showerror("Error","All fields are required!!!")
+        else:
+            con=pymysql.connect(host="localhost",user="root",passwd="",database="stm")
+            cur=con.cursor()
+            cur.execute("insert into students values(%s,%s,%s,%s,%s,%s,%s)",(self.Roll_No_var.get(),
+                                                                                     self.name_var.get(),
+                                                                                     self.email_var.get(),
+                                                                                     self.gender_var.get(),
+                                                                                     self.contact_var.get(),
+                                                                                     self.dob_var.get(),
+                                                                                     self.txt_Address.get('1.0',END)))
+            con.commit()
+            self.fetch_data()
+            self.clear()
+            con.close()
+            messagebox.showinfo("Success","Record has been inserted.")
+        
     def fetch_data(self):
         con=pymysql.connect(host="localhost",user="root",passwd="",database="stm")
         cur=con.cursor()
@@ -205,12 +214,30 @@ class Student:
                                                                                  self.dob_var.get(),
                                                                                  self.txt_Address.get('1.0',END),
                                                                                  self.Roll_No_var.get()))
+       
+
+    def delete_data(self):
+        con=pymysql.connect(host="localhost",user="root",passwd="",database="stm")
+        cur=con.cursor()
+        cur.execute("delete from students where roll_no=%s",self.Roll_No_var.get())
+        
+
         con.commit()
+        con.close()
         self.fetch_data()
         self.clear()
-        con.close()
 
-
+    def search_data(self):
+            con=pymysql.connect(host="localhost",user="root",passwd="",database="stm")
+            cur=con.cursor()
+            cur.execute("select * from students where " +str(self.search_by.get())+" LIKE '%"+str(self.search_text.get())+"%'")
+            rows=cur.fetchall()
+            if len(rows)!=0:
+                self.Student_table.delete(*self.Student_table.get_children())
+                for row in rows:
+                    self.Student_table.insert('',END,values=row)
+            con.commit()
+            con.close()
         
 
         
